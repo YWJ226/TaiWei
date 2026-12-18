@@ -14,6 +14,12 @@
 
 - [TaiWei 快速入门](DOC/TaiWei-QuickStart.md)
 
+## 演示视频
+
+![太维演示视频](images/taiwei-demo.avif)
+
+[播放或下载原始 MP4 视频](images/taiwei-demo.mp4)
+
 ## 项目背景
 
 进入后摩尔时代，单纯依赖工艺微缩已难以持续支撑高性能计算、人工智能等复杂系统芯片对性能、能效与集成度的需求。以芯粒化、三维堆叠和异构集成为代表的三维系统集成，正在成为突破系统级瓶颈的关键技术路径。
@@ -108,3 +114,42 @@
 *   **[王志昂](https://icmne.fudan.edu.cn/97/b8/c48925a759736/page.htm)**：助理教授，复旦大学集成芯片与系统全国重点实验室/集成电路与微纳电子创新学院
 *   **邮箱**： [zhiangwang@fudan.edu.cn](mailto:zhiangwang@fudan.edu.cn)
 
+
+## Local main integration
+
+This checkout combines CODA-Team/TaiWei main (`592f685c`) with local research
+changes. Both `3d_detailed_placement` and `timing_detailed_placement` invoke
+the local `src/tdp` engine linked with `src/lgista`. To use it in Pin-3D, run
+[`ord-detail-place-3d`](TaiWei-Pin-3D/scripts_3ddp/README.md) after `ord-gp2lg`.
+The regular per-tier legalization targets remain separate. Keep this working
+tree and its nested Git repositories together. The upstream clone command
+below retrieves only the upstream sources.
+
+## True-3D integration branch
+
+The `integration/2610` branch adds coarse-grained 3D synthesis, True-3D detailed
+placement and True-3D clock-tree synthesis.
+Clone this branch with its pinned dependencies:
+
+```bash
+git clone --branch integration/2610 --recurse-submodules https://github.com/CODA-Team/TaiWei.git
+```
+
+ORFS builds the 3D-Syn-enabled `tools/yosys-research` sources into the existing
+`tools/install/yosys` prefix. The research sources use the same upstream
+Yosys baseline as the pinned original tool. OpenROAD includes the TDP and
+3D-CTS modules.
+Build the integrated OpenROAD and Yosys tools:
+
+```bash
+cd ORFS-Research
+./build_openroad.sh --local --threads 16
+```
+
+Flow adapters and stage contracts are described in
+`TaiWei-Pin-3D/scripts_3dsyn/README.md`,
+`TaiWei-Pin-3D/scripts_3ddp/README.md` and
+`TaiWei-Pin-3D/scripts_3dcts/README.md`. 3D-Syn synthesis stages use Cadence
+Genus; choosing OpenROAD for the physical backend does not remove that
+dependency. These features are opt-in Make targets; the original targets
+remain available.
